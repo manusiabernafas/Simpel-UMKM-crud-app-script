@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Katalog UMKM — Pastel Store</title>
+  <style>
+    :root {
+      /* Palet Pastel Pink & Biru Muda Pastel */
+      --pink-50: #FFF5F8;
+      --pink-100: #FCE4EC;
+      --pink-200: #F8BBD0;
+      --pink-500: #E06C9F;
+      --pink-600: #C95286;
+
+      --blue-50: #F0F9FF;
+      --blue-100: #E0F2FE;
+      --blue-200: #BAE6FD;
+      --blue-500: #4FA3D1;
+      --blue-600: #3688B5;
+
+      --surface: #FFFFFF;
+      --text-main: #2D3748;
+      --text-muted: #64748B;
+      --border-soft: #E8EBF0;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 10px rgba(45, 55, 72, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--pink-50) 0%, var(--blue-50) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Sticky Top Header Ringan */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--pink-100);
+      padding: 12px 0;
+      margin-bottom: 18px;
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--pink-200), var(--blue-200));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    /* Switch Mode Toko / Kelola CRUD */
+    .mode-switch {
+      display: flex;
+      background: var(--blue-50);
+      border: 1px solid var(--blue-200);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--pink-500);
+      color: #FFFFFF;
+    }
+
+    /* Hero Banner Compact */
+    .hero {
+      background: linear-gradient(120deg, var(--pink-100) 0%, var(--blue-100) 100%);
+      border: 1px solid #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: #FFFFFF;
+      color: var(--pink-600);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.35rem, 3.5vw, 1.95rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 520px;
+    }
+
+    /* Filter & Search Bar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .pill {
+      border: 1px solid var(--blue-200);
+      background: #FFFFFF;
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      background: var(--blue-500);
+      border-color: var(--blue-500);
+      color: #FFFFFF;
+    }
+
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--pink-200);
+      background: #FFFFFF;
+      font-size: 0.85rem;
+      min-width: 210px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--pink-500);
+    }
+
+    /* Grid Katalog Produk (Multiplatform Auto-Responsive) */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--pink-100);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .cat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--blue-100);
+      color: var(--blue-600);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--pink-100);
+      color: var(--pink-600);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .card h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .card-bottom {
+      border-top: 1px dashed var(--border-soft);
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .price {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--pink-600);
+    }
+
+    .stock {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .btn-order {
+      background: var(--blue-500);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-order:hover {
+      background: var(--blue-600);
+    }
+
+    /* PANEL CRUD (Mode Kelola) */
+    .hidden {
+      display: none !important;
+    }
+
+    .crud-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel-box {
+      background: #FFFFFF;
+      border: 1px solid var(--blue-200);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      background: var(--blue-50);
+    }
+
+    .form-control:focus {
+      outline: none;
+      background: #FFFFFF;
+      border-color: var(--pink-500);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-save {
+      width: 100%;
+      background: var(--pink-500);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-save:hover {
+      background: var(--pink-600);
+    }
+
+    .btn-cancel {
+      width: 100%;
+      background: var(--blue-100);
+      color: var(--blue-600);
+      border: none;
+      padding: 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* Daftar Item CRUD Responsif */
+    .crud-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .crud-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--pink-100);
+      border-radius: 12px;
+      background: var(--pink-50);
+      flex-wrap: wrap;
+    }
+
+    .crud-item-info h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .crud-item-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .crud-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: var(--blue-100);
+      color: var(--blue-600);
+    }
+
+    .btn-del {
+      background: var(--pink-100);
+      color: var(--pink-600);
+    }
+
+    /* Toast Notifikasi Ringan */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Responsif HP & Tablet */
+    @media (max-width: 768px) {
+      .crud-layout {
+        grid-template-columns: 1fr;
+      }
+      .search-input {
+        width: 100%;
+      }
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 10px;
+      }
+      .card {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-icon">&#10024;</div>
+        <span>ManisBiru UMKM</span>
+      </div>
+
+      <div class="mode-switch">
+        <button class="mode-btn active" id="tabStore" onclick="switchView('store')">Toko / Katalog</button>
+        <button class="mode-btn" id="tabAdmin" onclick="switchView('admin')">Kelola Produk (CRUD)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- VIEW 1: LANDING PAGE KATALOG UMKM -->
+    <div id="viewStore">
+      <section class="hero">
+        <div>
+          <span class="hero-tag">&#127800; Produk Lokal Berkualitas</span>
+          <h1>Katalog Pilihan UMKM Harian</h1>
+          <p>Pesan langsung via WhatsApp dengan cepat. Stok selalu terbarui secara otomatis dari Google Sheets.</p>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <div class="pills" id="categoryPills">
+          <button class="pill active" onclick="setKategori('Semua', this)">Semua</button>
+          <button class="pill" onclick="setKategori('Makanan', this)">Makanan</button>
+          <button class="pill" onclick="setKategori('Minuman', this)">Minuman</button>
+          <button class="pill" onclick="setKategori('Kerajinan', this)">Kerajinan</button>
+          <button class="pill" onclick="setKategori('Fashion', this)">Fashion</button>
+        </div>
+        <input type="text" class="search-input" id="searchInput" placeholder="Cari produk..." oninput="renderStore()">
+      </div>
+
+      <div id="loadingText" style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.9rem;">
+        Memuat katalog produk...
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- VIEW 2: KELOLA PRODUK (CRUD MULTIPLATFORM) -->
+    <div id="viewAdmin" class="hidden">
+      <div class="crud-layout">
+        
+        <!-- Form Tambah / Edit -->
+        <div class="panel-box">
+          <div class="panel-title">
+            <span id="formTitle">Tambah Produk Baru</span>
+          </div>
+          <form id="crudForm" onsubmit="handleSave(event)">
+            <input type="hidden" id="prodId">
+            
+            <div class="form-group">
+              <label for="prodNama">Nama Produk</label>
+              <input type="text" id="prodNama" class="form-control" placeholder="Contoh: Bolu Susu Pastel" required>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prodKategori">Kategori</label>
+                <select id="prodKategori" class="form-control">
+                  <option value="Makanan">Makanan</option>
+                  <option value="Minuman">Minuman</option>
+                  <option value="Kerajinan">Kerajinan</option>
+                  <option value="Fashion">Fashion</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="prodBadge">Label Promo</label>
+                <input type="text" id="prodBadge" class="form-control" placeholder="Terlaris / Baru">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="prodHarga">Harga (Rp)</label>
+                <input type="number" id="prodHarga" class="form-control" min="0" placeholder="25000" required>
+              </div>
+              <div class="form-group">
+                <label for="prodStok">Stok</label>
+                <input type="number" id="prodStok" class="form-control" min="0" placeholder="15" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prodDeskripsi">Deskripsi Singkat</label>
+              <textarea id="prodDeskripsi" class="form-control" rows="2" placeholder="Keterangan singkat produk..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-save" id="btnSubmitForm">Simpan Produk</button>
+            <button type="button" class="btn-cancel hidden" id="btnCancelEdit" onclick="resetForm()">Batal Edit</button>
+          </form>
+        </div>
+
+        <!-- Daftar Produk Kelola -->
+        <div class="panel-box">
+          <div class="panel-title">
+            <span>Daftar Produk (<span id="totalCount">0</span>)</span>
+          </div>
+          <div class="crud-list" id="crudList"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast">Tersimpan!</div>
+
+  <script>
+    // Nomor WhatsApp UMKM (Ganti dengan nomor WA toko Anda, format 628xxx)
+    const WA_NUMBER = '6281234567890';
+
+    let produkList = [];
+    let selectedKategori = 'Semua';
+    const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
+
+    // Data fallback untuk pratinjau lokal di browser biasa
+    const defaultLocalData = [
+      { id: 'PRD-101', nama: 'Bolu Susu Lembang Pastel', kategori: 'Makanan', harga: 35000, stok: 24, deskripsi: 'Tekstur lembut dengan krim susu vanilla dan stroberi pilihan.', badge: 'Terlaris' },
+      { id: 'PRD-102', nama: 'Es Kopi Susu Gula Aren', kategori: 'Minuman', harga: 18000, stok: 40, deskripsi: 'Perpaduan espresso house blend, susu segar, dan gula aren organik.', badge: 'Favorit' },
+      { id: 'PRD-103', nama: 'Tote Bag Kanvas Lukis', kategori: 'Kerajinan', harga: 55000, stok: 12, deskripsi: 'Bahan kanvas tebal premium dengan motif pastel lukis tangan.', badge: 'Handmade' },
+      { id: 'PRD-104', nama: 'Keripik Pisang Lumer', kategori: 'Makanan', harga: 22000, stok: 30, deskripsi: 'Pisang kepok renyah balut cokelat stroberi dan matcha.', badge: 'Baru' }
+    ];
+
+    // Inisialisasi awal
+    window.onload = function() {
+      loadData();
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+    }
+
+    function switchView(view) {
+      const isStore = view === 'store';
+      document.getElementById('viewStore').classList.toggle('hidden', !isStore);
+      document.getElementById('viewAdmin').classList.toggle('hidden', isStore);
+      document.getElementById('tabStore').classList.toggle('active', isStore);
+      document.getElementById('tabAdmin').classList.toggle('active', !isStore);
+    }
+
+    function setKategori(kat, el) {
+      selectedKategori = kat;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      renderStore();
+    }
+
+    // READ DATA
+    function loadData() {
+      if (isGAS) {
+        google.script.run
+          .withSuccessHandler(function(data) {
+            produkList = data || [];
+            document.getElementById('loadingText').classList.add('hidden');
+            renderAll();
+          })
+          .withFailureHandler(function(err) {
+            document.getElementById('loadingText').innerText = 'Gagal memuat data: ' + err.message;
+          })
+          .getProduk();
+      } else {
+        const saved = localStorage.getItem('umkm_pastel_demo');
+        produkList = saved ? JSON.parse(saved) : defaultLocalData;
+        document.getElementById('loadingText').classList.add('hidden');
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      renderStore();
+      renderAdminList();
+    }
+
+    // RENDER KATALOG LANDING PAGE
+    function renderStore() {
+      const grid = document.getElementById('productGrid');
+      const keyword = document.getElementById('searchInput').value.toLowerCase();
+
+      const filtered = produkList.filter(item => {
+        const matchKat = selectedKategori === 'Semua' || item.kategori === selectedKategori;
+        const matchKey = item.nama.toLowerCase().includes(keyword) || item.deskripsi.toLowerCase().includes(keyword);
+        return matchKat && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:var(--text-muted); padding:20px;">Produk tidak ditemukan.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const pesanWA = encodeURIComponent(`Halo, saya ingin memesan *${item.nama}* (${formatRupiah(item.harga)}). Apakah stok masih tersedia?`);
+        const waLink = `https://wa.me/${WA_NUMBER}?text=${pesanWA}`;
+
+        return `
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="cat-label">${escapeHtml(item.kategori)}</span>
+                ${item.badge ? `<span class="badge-label">${escapeHtml(item.badge)}</span>` : ''}
+              </div>
+              <h3>${escapeHtml(item.nama)}</h3>
+              <p class="card-desc">${escapeHtml(item.deskripsi)}</p>
+            </div>
+            <div class="card-bottom">
+              <div>
+                <div class="price">${formatRupiah(item.harga)}</div>
+                <div class="stock">Stok: ${item.stok}</div>
+              </div>
+              <a href="${waLink}" target="_blank" class="btn-order">Pesan</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // RENDER LIST ADMIN CRUD
+    function renderAdminList() {
+      const listEl = document.getElementById('crudList');
+      document.getElementById('totalCount').innerText = produkList.length;
+
+      if (produkList.length === 0) {
+        listEl.innerHTML = '<p style="color:var(--text-muted); font-size:0.86rem;">Belum ada produk. Tambahkan melalui form di samping.</p>';
+        return;
+      }
+
+      listEl.innerHTML = produkList.map(item => `
+        <div class="crud-item">
+          <div class="crud-item-info">
+            <h4>${escapeHtml(item.nama)}</h4>
+            <div class="crud-item-meta">
+              ${escapeHtml(item.kategori)} &bull; <strong>${formatRupiah(item.harga)}</strong> &bull; Stok: ${item.stok}
+            </div>
+          </div>
+          <div class="crud-actions">
+            <button type="button" class="btn-sm btn-edit" onclick="editItem('${item.id}')">Edit</button>
+            <button type="button" class="btn-sm btn-del" onclick="deleteItem('${item.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // CREATE & UPDATE
+    function handleSave(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitForm');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan...';
+
+      const id = document.getElementById('prodId').value;
+      const payload = {
+        id: id,
+        nama: document.getElementById('prodNama').value,
+        kategori: document.getElementById('prodKategori').value,
+        badge: document.getElementById('prodBadge').value,
+        harga: Number(document.getElementById('prodHarga').value),
+        stok: Number(document.getElementById('prodStok').value),
+        deskripsi: document.getElementById('prodDeskripsi').value
+      };
+
+      if (isGAS) {
+        const fn = id ? 'ubahProduk' : 'tambahProduk';
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res.data) produkList = res.data;
+            renderAll();
+            resetForm();
+            showToast(res.message);
+            btn.disabled = false;
+            btn.innerText = 'Simpan Produk';
+          })
+          .withFailureHandler(function(err) {
+            showToast('Error: ' + err.message);
+            btn.disabled = false;
+            btn.innerText = 'Simpan Produk';
+          })[fn](payload);
+      } else {
+        if (id) {
+          const idx = produkList.findIndex(p => p.id === id);
+          if (idx > -1) produkList[idx] = payload;
+          showToast('Perubahan disimpan (Pratinjau Lokal)');
+        } else {
+          payload.id = 'PRD-' + Math.floor(100 + Math.random() * 900);
+          produkList.push(payload);
+          showToast('Produk ditambahkan (Pratinjau Lokal)');
+        }
+        localStorage.setItem('umkm_pastel_demo', JSON.stringify(produkList));
+        renderAll();
+        resetForm();
+        btn.disabled = false;
+        btn.innerText = 'Simpan Produk';
+      }
+    }
+
+    function editItem(id) {
+      const item = produkList.find(p => p.id === id);
+      if (!item) return;
+
+      document.getElementById('prodId').value = item.id;
+      document.getElementById('prodNama').value = item.nama;
+      document.getElementById('prodKategori').value = item.kategori;
+      document.getElementById('prodBadge').value = item.badge || '';
+      document.getElementById('prodHarga').value = item.harga;
+      document.getElementById('prodStok').value = item.stok;
+      document.getElementById('prodDeskripsi').value = item.deskripsi;
+
+      document.getElementById('formTitle').innerText = 'Edit Produk';
+      document.getElementById('btnSubmitForm').innerText = 'Update Produk';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.getElementById('crudForm').reset();
+      document.getElementById('prodId').value = '';
+      document.getElementById('formTitle').innerText = 'Tambah Produk Baru';
+      document.getElementById('btnSubmitForm').innerText = 'Simpan Produk';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+    }
+
+    // DELETE
+    function deleteItem(id) {
+      if (!confirm('Hapus produk ini dari katalog?')) return;
+
+      if (isGAS) {
+        showToast('Menghapus produk...');
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res.data) produkList = res.data;
+            renderAll();
+            showToast(res.message);
+          })
+          .withFailureHandler(function(err) {
+            showToast('Gagal menghapus: ' + err.message);
+          })
+          .hapusProduk(id);
+      } else {
+        produkList = produkList.filter(p => p.id !== id);
+        localStorage.setItem('umkm_pastel_demo', JSON.stringify(produkList));
+        renderAll();
+        showToast('Produk dihapus (Pratinjau Lokal)');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
